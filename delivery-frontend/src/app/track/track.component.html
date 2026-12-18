@@ -1,0 +1,53 @@
+<div class="page-head">
+  <h1>Track your order</h1>
+  <p>Enter the order number you got at checkout.</p>
+</div>
+
+<div class="search">
+  <input class="field" placeholder="Order number" [(ngModel)]="orderId">
+  <button (click)="track()">Track</button>
+</div>
+
+<p *ngIf="message" class="error">{{ message }}</p>
+
+<div *ngIf="order" class="panel">
+  <div class="panel-body">
+    <div class="order-head">
+      <div>
+        <h2>Order {{ order.id }}</h2>
+        <p class="meta">{{ order.customerName }} &middot; {{ order.address }}</p>
+      </div>
+      <div class="order-total">{{ order.total }} EGP</div>
+    </div>
+
+    <div class="steps">
+      <div class="step" [class.done]="order.status === 'PREPARING' || order.status === 'ON_THE_WAY' || order.status === 'DELIVERED'">
+        <div class="dot"></div>
+        Preparing
+      </div>
+      <div class="step" [class.done]="order.status === 'ON_THE_WAY' || order.status === 'DELIVERED'">
+        <div class="dot"></div>
+        On the way
+      </div>
+      <div class="step" [class.done]="order.status === 'DELIVERED'">
+        <div class="dot"></div>
+        Delivered
+      </div>
+    </div>
+
+    <div class="lines">
+      <h3>Items</h3>
+      <div class="cartline" *ngFor="let i of items">
+        <span class="cartline-name">
+          {{ i.foodName }}
+          <span class="qty">&times;{{ i.quantity }}</span>
+        </span>
+        <span class="cartline-price">{{ i.price * i.quantity }} EGP</span>
+      </div>
+    </div>
+
+    <div class="actions" *ngIf="order.status !== 'DELIVERED' && isAdmin()">
+      <button (click)="moveToNextStatus()">Advance status</button>
+    </div>
+  </div>
+</div>

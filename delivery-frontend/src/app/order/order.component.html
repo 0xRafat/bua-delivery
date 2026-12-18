@@ -1,0 +1,80 @@
+<div *ngIf="placedOrderId > 0" class="banner">
+  <h3>Order placed</h3>
+  <p>Your order number is {{ placedOrderId }}. Use it in the Track order tab to follow it.</p>
+</div>
+
+<div *ngIf="selectedRestaurant === null">
+  <div class="page-head">
+    <h1>Restaurants</h1>
+    <p>Pick a place to see its menu.</p>
+  </div>
+
+  <div class="grid">
+    <div class="rcard" *ngFor="let r of restaurants">
+      <div class="rcard-top">
+        <div class="tile">{{ r.name.charAt(0) }}</div>
+        <div class="rcard-body">
+          <h3>{{ r.name }}</h3>
+          <p class="meta">
+            <span class="chip">{{ r.category }}</span>
+            delivery {{ r.deliveryFee }} EGP
+          </p>
+        </div>
+      </div>
+      <button class="add" (click)="openRestaurant(r)">View menu</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="selectedRestaurant !== null">
+  <button class="ghost back" (click)="backToRestaurants()">&larr; All restaurants</button>
+
+  <div class="page-head">
+    <h1>{{ selectedRestaurant.name }}</h1>
+    <p>{{ selectedRestaurant.category }} &middot; delivery {{ selectedRestaurant.deliveryFee }} EGP</p>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Menu</h2>
+      </div>
+      <div class="mrow" *ngFor="let f of foods">
+        <span class="mrow-name">{{ f.name }}</span>
+        <span class="price">{{ f.price }} EGP</span>
+        <button class="add" (click)="addToCart(f)">Add</button>
+      </div>
+    </div>
+
+    <div class="panel sticky">
+      <div class="panel-head">
+        <h3>Your cart</h3>
+      </div>
+      <div class="panel-body">
+        <p class="empty" *ngIf="cart.length === 0">Nothing added yet.</p>
+
+        <div class="cartline" *ngFor="let line of cart">
+          <span class="cartline-name">
+            {{ line.name }}
+            <span class="qty">&times;{{ line.quantity }}</span>
+          </span>
+          <span class="cartline-price">{{ line.price * line.quantity }} EGP</span>
+          <button class="linkish" (click)="removeFromCart(line)">remove</button>
+        </div>
+
+        <div class="total" *ngIf="cart.length > 0">
+          <span>Total</span>
+          <span>{{ getTotal() }} EGP</span>
+        </div>
+
+        <div class="lines">
+          <h3>Delivery details</h3>
+          <input class="field" placeholder="Your name" [(ngModel)]="customerName">
+          <input class="field" placeholder="Address" [(ngModel)]="address">
+          <button class="primary" (click)="placeOrder()">Place order</button>
+          <p *ngIf="message" class="error">{{ message }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

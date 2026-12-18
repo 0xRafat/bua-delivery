@@ -1,0 +1,15 @@
+<div class="login-screen">
+  <div class="login-card">
+    <div class="brand login-brand">
+      <span class="brand-mark">B</span>
+      <span>BUA Delivery</span>
+    </div>
+    <p class="login-hint">Sign in to order food.</p>
+
+    <input class="field" placeholder="Username" [(ngModel)]="username">
+    <input class="field" type="password" placeholder="Password" [(ngModel)]="password">
+    <button class="primary" (click)="login()">Sign in</button>
+
+    <p *ngIf="message" class="error">{{ message }}</p>
+  </div>
+</div>
