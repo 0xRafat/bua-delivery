@@ -80,6 +80,15 @@ To set it permanently on Windows:
 setx DB_PASSWORD "your-password"
 ```
 
+`setx` only applies to terminals opened afterwards. IntelliJ reads environment
+variables once, when it starts, so quit and reopen it rather than just restarting
+the run configuration. Alternatively set `DB_PASSWORD` in the Environment variables
+field of the run configuration itself.
+
+If the variable is missing, Spring does not report a configuration error. It passes
+the unresolved placeholder through as the password and MySQL answers
+`Access denied for user ... (using password: YES)`, which looks like a wrong password.
+
 ## Running
 
 Backend:
