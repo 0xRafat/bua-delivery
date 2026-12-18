@@ -1,0 +1,19 @@
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.pager-info {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pager button[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}

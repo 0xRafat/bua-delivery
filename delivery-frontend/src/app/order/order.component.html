@@ -44,6 +44,12 @@
         <span class="price">{{ f.price }} EGP</span>
         <button class="add" (click)="addToCart(f)">Add</button>
       </div>
+
+      <div class="pager" *ngIf="totalPages > 1">
+        <button class="ghost" (click)="previousPage()" [disabled]="pageNumber === 0">Previous</button>
+        <span class="pager-info">Page {{ pageNumber + 1 }} of {{ totalPages }}</span>
+        <button class="ghost" (click)="nextPage()" [disabled]="pageNumber + 1 === totalPages">Next</button>
+      </div>
     </div>
 
     <div class="panel sticky">

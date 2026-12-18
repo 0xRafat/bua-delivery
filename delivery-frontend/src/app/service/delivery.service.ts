@@ -19,8 +19,8 @@ export class DeliveryService {
     return this.http.get<Restaurant[]>(this.url + '/restaurant/get-restaurants');
   }
 
-  getFood(restaurantId: number): Observable<FoodItem[]> {
-    return this.http.get<FoodItem[]>(this.url + '/food/get-food-by-restaurant/' + restaurantId);
+  getFood(restaurantId: number, pageNumber: number, pageSize: number): Observable<any> {
+    return this.http.get<any>(this.url + '/food/get-food-by-restaurant/' + restaurantId + '?pageNumber=' + pageNumber + '&pageSize=' + pageSize);
   }
 
   createOrder(body: any): Observable<Order> {

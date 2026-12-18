@@ -24,6 +24,10 @@ export class OrderComponent implements OnInit {
   placedOrderId: number = 0;
   message: string = '';
 
+  pageNumber: number = 0;
+  pageSize: number = 2;
+  totalPages: number = 0;
+
   constructor(
     private deliveryService: DeliveryService,
     private authService: AuthService,
@@ -49,15 +53,39 @@ export class OrderComponent implements OnInit {
     this.cart = [];
     this.placedOrderId = 0;
     this.message = '';
-    this.deliveryService.getFood(restaurant.id).subscribe((data) => {
-      this.foods = data;
-    });
+    this.pageNumber = 0;
+    this.loadFood();
+  }
+
+  loadFood() {
+    this.deliveryService
+      .getFood(this.selectedRestaurant!.id, this.pageNumber, this.pageSize)
+      .subscribe((data) => {
+        this.foods = data.content;
+        this.totalPages = data.totalPages;
+      });
+  }
+
+  nextPage() {
+    if (this.pageNumber + 1 < this.totalPages) {
+      this.pageNumber = this.pageNumber + 1;
+      this.loadFood();
+    }
+  }
+
+  previousPage() {
+    if (this.pageNumber > 0) {
+      this.pageNumber = this.pageNumber - 1;
+      this.loadFood();
+    }
   }
 
   backToRestaurants() {
     this.selectedRestaurant = null;
     this.foods = [];
     this.cart = [];
+    this.pageNumber = 0;
+    this.totalPages = 0;
   }
 
   addToCart(food: FoodItem) {
