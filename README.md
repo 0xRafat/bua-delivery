@@ -121,3 +121,12 @@ local build and are not connected to any real service.
 | PATCH | /order/update-status/{id}?status= |
 
 All endpoints require HTTP Basic authentication. `/order/update-status` requires ADMIN.
+
+## Postman
+
+`postman/bua-delivery.postman_collection.json` covers every endpoint plus role and
+authentication checks. Import it with File > Import in Postman.
+
+Switch accounts by editing the `username` and `password` collection variables. Running
+the Orders folder in order creates an order and reuses its id for the requests that
+follow. Run the whole collection with the Collection Runner.

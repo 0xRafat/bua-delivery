@@ -1,0 +1,398 @@
+{
+  "info": {
+    "name": "BUA Delivery API",
+    "description": "All endpoints for the BUA Delivery Spring Boot API. Set the username and password collection variables to switch between the customer and manager accounts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{username}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "username", "value": "manager" },
+    { "key": "password", "value": "123456789" },
+    { "key": "restaurantId", "value": "2" },
+    { "key": "foodItemId", "value": "4" },
+    { "key": "orderId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('returns a username and a role', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('username');",
+                  "    pm.expect(body.role).to.be.oneOf(['ROLE_USER', 'ROLE_ADMIN']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restaurants",
+      "item": [
+        {
+          "name": "Get all restaurants",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/restaurant/get-restaurants", "host": ["{{baseUrl}}"], "path": ["restaurant", "get-restaurants"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('returns a non-empty list', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('each restaurant has a name and a category', function () {",
+                  "    pm.response.json().forEach(function (r) {",
+                  "        pm.expect(r).to.have.property('name');",
+                  "        pm.expect(r).to.have.property('category');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get restaurant by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/restaurant/get-restaurant-by-id/{{restaurantId}}", "host": ["{{baseUrl}}"], "path": ["restaurant", "get-restaurant-by-id", "{{restaurantId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('returns the requested id', function () {",
+                  "    pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('restaurantId')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Food",
+      "item": [
+        {
+          "name": "Get food by restaurant",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/food/get-food-by-restaurant/{{restaurantId}}", "host": ["{{baseUrl}}"], "path": ["food", "get-food-by-restaurant", "{{restaurantId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('every item belongs to the requested restaurant', function () {",
+                  "    const wanted = Number(pm.collectionVariables.get('restaurantId'));",
+                  "    pm.response.json().forEach(function (f) {",
+                  "        pm.expect(f.restaurantId).to.eql(wanted);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order\": {\n    \"customerName\": \"Rafat\",\n    \"address\": \"BUA Campus, Gate 2\",\n    \"restaurantId\": 2,\n    \"total\": 215,\n    \"status\": \"PREPARING\"\n  },\n  \"items\": [\n    {\n      \"foodItemId\": 4,\n      \"foodName\": \"Chicken Shawarma\",\n      \"price\": 85,\n      \"quantity\": 2\n    },\n    {\n      \"foodItemId\": 6,\n      \"foodName\": \"Fries\",\n      \"price\": 45,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/order/create", "host": ["{{baseUrl}}"], "path": ["order", "create"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('the new order has an id', function () {",
+                  "    pm.expect(pm.response.json().id).to.be.above(0);",
+                  "});",
+                  "pm.test('status starts as PREPARING', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('PREPARING');",
+                  "});",
+                  "pm.collectionVariables.set('orderId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get order by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/order/get-order-by-id/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["order", "get-order-by-id", "{{orderId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('returns the order just created', function () {",
+                  "    pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('orderId')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get order items",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/order/get-order-items/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["order", "get-order-items", "{{orderId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('every line belongs to this order', function () {",
+                  "    const wanted = Number(pm.collectionVariables.get('orderId'));",
+                  "    pm.response.json().forEach(function (i) {",
+                  "        pm.expect(i.orderId).to.eql(wanted);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update status to ON_THE_WAY",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/order/update-status/{{orderId}}?status=ON_THE_WAY",
+              "host": ["{{baseUrl}}"],
+              "path": ["order", "update-status", "{{orderId}}"],
+              "query": [{ "key": "status", "value": "ON_THE_WAY" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200 for an admin', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('the status actually changed', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('ON_THE_WAY');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update status to DELIVERED",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/order/update-status/{{orderId}}?status=DELIVERED",
+              "host": ["{{baseUrl}}"],
+              "path": ["order", "update-status", "{{orderId}}"],
+              "query": [{ "key": "status", "value": "DELIVERED" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('the status is DELIVERED', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('DELIVERED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Security checks",
+      "item": [
+        {
+          "name": "No credentials is rejected",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/restaurant/get-restaurants", "host": ["{{baseUrl}}"], "path": ["restaurant", "get-restaurants"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous gets 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password is rejected",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "customer", "type": "string" },
+                { "key": "password", "value": "wrongpassword", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/restaurant/get-restaurants", "host": ["{{baseUrl}}"], "path": ["restaurant", "get-restaurants"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('a bad password gets 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customer may browse",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "customer", "type": "string" },
+                { "key": "password", "value": "123456789", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/restaurant/get-restaurants", "host": ["{{baseUrl}}"], "path": ["restaurant", "get-restaurants"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('a customer gets 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customer may not change status",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "customer", "type": "string" },
+                { "key": "password", "value": "123456789", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/order/update-status/{{orderId}}?status=DELIVERED",
+              "host": ["{{baseUrl}}"],
+              "path": ["order", "update-status", "{{orderId}}"],
+              "query": [{ "key": "status", "value": "DELIVERED" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('a customer gets 403, not 401', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
